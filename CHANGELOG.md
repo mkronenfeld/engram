@@ -4,9 +4,47 @@ All notable changes to Engram will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- The review page now says which disc a job came from. Once a show was detected, the page
+  showed only its name, so several discs of one series waiting in review looked identical
+  and there was no way to tell which season to pick for which. A row of details now sits
+  under the header, and inside the season picker when the season is unknown: the job number,
+  the disc's volume label, the drive (or, for an import, the folder it came from), the disc
+  number, the title count, TheDiscDB's disc code and when the job started. Details a job
+  does not have are left out (#977).
+
 ### Fixed
 
 - The Import dialog reopens in the folder your last import was picked from, with that import marked, instead of inside the imported folder. After a single-file import (an `.iso` or one video) it no longer opens with "Not a directory", and an unreachable folder (such as an unmounted drive) falls back to the list of locations with a notice.
+- Matching no longer stalls for minutes per track on discs whose audio fpcalc cannot decode
+  (DTS-HD and similar). Each time a track was re-matched, which happens several times when
+  two tracks land on the same episode, Engram fingerprinted the whole file again through a
+  full ffmpeg decode of about a minute, holding one of the match slots while it ran. A track
+  is now fingerprinted once per ripped file, and only when fingerprint contributions are on.
+  Tracks matched while contributions were off are not fingerprinted later when you turn
+  them on (#976).
+- A TV Blu-ray that lists an episode twice (the playlist and the bare clip it plays, as on
+  Game of Thrones season 1) now rips that episode once. Both copies used to rip, match the
+  same episode and turn into a conflict. The copy with the same clips, or the same length
+  and exact size, is skipped before the rip, keeping the one with chapters; the card says
+  which title it repeats, and it can be un-skipped while the disc is in the drive. Versions
+  with clips of their own, such as commentary cuts, still rip (#975).
+- Skipping a track that has not been ripped yet now sticks. On a busy machine the dashboard
+  could put a skipped track back to SKIP when a refresh that started before the skip
+  finished after it. And a skip landing just as the rip reached that track could be
+  overwritten, so the track ripped anyway.
+- A show corrected with Re-identify keeps its corrected name when the job is retried from
+  staging. Picking a show in the Re-identify window updated the job's TMDB id but not the
+  TMDB name stored with it, so a retry renamed the show back to the wrong first guess
+  (MythBusters became "Manchester City - Season 2004/05") while keeping the right poster.
+  The name now follows the picked id, a retry keeps a title the user corrected, and naming
+  a disc as a different show no longer keeps the old show's TMDB match (#970).
+- A disc that waited in review for longer than the ripping timeout (20 minutes by default)
+  no longer fails as "Ripping stalled — no progress after 1200s" seconds after you confirm
+  it. Re-identifying moved it into ripping without restarting the watchdog's clock, so the
+  watchdog counted the time spent in review as a stalled rip. A job now gets a fresh clock
+  whenever it is found in a different phase from the one its clock was started in.
 
 ## [0.46.2] - 2026-12-05
 
