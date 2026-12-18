@@ -4,6 +4,14 @@ All notable changes to Engram will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- Settings you never want to type in again, such as the TMDB token or the MakeMKV key, can be kept in a `.env` file, with the names of a settings export in upper case (`TMDB_API_KEY=…`). Engram applies the file at every start, so the value survives an update or a reset database. The Settings page marks such settings, and warns when a change there will be replaced at the next start.
+
+### Fixed
+
+- The TMDB token and other settings could be replaced by test values after the developer test suite had run against the real database. The tests now use a throwaway database, and Engram always reads the same settings row when more than one exists.
+
 ### Changed
 
 - Matching starts as soon as a title has finished ripping, without the 15-second wait for the file to stop growing. A Blu-ray's duplicate listings that are skipped before the rip still count toward the disc's episode length, so short extras are skipped as before.
